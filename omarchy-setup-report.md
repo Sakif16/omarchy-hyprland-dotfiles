@@ -1,7 +1,8 @@
-# Omarchy Setup Report — `shockwave` machine
+# Omarchy Setup Report (Omarchy 4.6.1) — `shockwave` machine
 
 > **Audience:** AI agents (and humans) who need to reproduce this exact Omarchy setup on a fresh Omarchy install.
 > **Generated:** 2026-12-19, by auditing the live system: the pacman log, `pacman -Qqe`, the Omarchy package defaults in `/usr/share/omarchy`, cached Omarchy 4.0.6, 4.5.0 and 4.6.1 packages, and a diff of `~/.config` against the defaults.
+> **Refreshed:** 2026-12-19, after the `omarchy update` to **4.6.1-1** finished. The first audit ran while that update was still in progress. The update's migrations removed Nautilus, Evince, imv and the Yaru icons, added `omarchy.mv7plus` to the bar, hid the dock, and switched the login manager to greetd. Those changes are marked **(4.6.1 migration)** below.
 > **Method:** Each item below was checked against the shipped Omarchy defaults, so it is a *real user change*. Things that only differ because Omarchy's templates changed between versions, or because an Omarchy migration ran, are labelled as such and are **not** user changes.
 
 ---
@@ -22,9 +23,10 @@
 |---|---|
 | Hardware | HP Laptop 14-ck0xxx, Intel Core i3-8130U, Intel UHD 620 (Kaby Lake-R), no NVIDIA |
 | Display | `eDP-1` 1366x768@60, scale 1 |
-| Kernel | `linux-omarchy` 7.2.15 (plus `linux-omarchy-headers`) |
-| Bootloader | Limine + Snapper (Omarchy default) |
-| Omarchy version | First installed **4.0.4-1** on 2026-10-03. **4.5.0-3** at audit time; an `omarchy update` to **4.6.1-1** was running during the audit. |
+| Kernel | `linux-omarchy` 7.3.8-4 (plus `linux-omarchy-headers`, and `linux-omarchy-xpadneo` added by the 4.6.1 update) |
+| Bootloader | Limine + Snapper (Omarchy default). The 4.6.1 update also installed `omarchy-boot-secure` / `sbctl`. |
+| Login manager | **greetd** (enabled). `sddm` is still installed but **disabled** (4.6.1 migration). |
+| Omarchy version | First installed **4.0.4-1** on 2026-10-03. **4.6.1-1** now (the update finished on 2026-12-19). |
 | Timezone / locale | `Asia/Dhaka`, `LANG=en_US.UTF-8`, keymap `us` |
 | User / shell | `shockwave`, bash. `~/.bashrc` is the unmodified Omarchy default. |
 | User groups added manually | `wireshark` (`sudo gpasswd -a $USER wireshark`), `vboxusers` (`sudo usermod -aG vboxusers $USER`) |
@@ -54,13 +56,16 @@ Omarchy ships these `.desktop` web apps into `~/.local/share/applications/`. The
 - **WhatsApp** (`WhatsApp.desktop`), replaced by the native AUR `whatsapp-linux-desktop-bin`
 
 Kept: Basecamp, Google Contacts, Google Maps, Google Messages, Google Photos, HEY, X, YouTube, Zoom.
-On Omarchy 4.6.1+ new default web apps appear (ChatGPT, DeepSeek, Qwen, Netflix, Bilibili, Weibo, Amap, Spotify web, Game Vibes, and others). The user never saw these. **Keep or remove them at your discretion; this report does not ask for their removal.**
+`Docker.desktop` (Omarchy default, present since install) is also kept.
+The 4.6.1 update added **Game Vibes** on this machine. It also wrote a `foot.desktop` launcher even though `foot` is not installed, which left a dead "Foot" entry in the launcher. That file was deleted on 2026-12-19; delete it on a new machine too if it appears.
+A *fresh* 4.6.1+ install ships more default web apps (ChatGPT, DeepSeek, Qwen, Netflix, Bilibili, Weibo, Amap, Spotify web, and others). The update did not add these here. **Keep or remove them at your discretion; this report does not ask for their removal.**
 
 ### 2.3 Dock apps unpinned by the user
 The default dock pinned `org.gnome.Nautilus`, `chromium`, `foot`, `omacalc`, `omawrite`, `X` and `YouTube`. The user **unpinned Nautilus, Chromium and Foot**. The resulting dock is `omacalc, omawrite, X, YouTube`.
 
 ### 2.4 NOT user removals (do not replicate as removals)
 - `tensaku`, `dua-cli` and `power-profiles-daemon` were removed by **Omarchy migrations**. They were replaced by `omasnap`, `disktree-bin` and `omarchy-power-profiles-daemon`.
+- **(4.6.1 migration)** removed `nautilus`, `nautilus-python`, `sushi`, `evince`, `imv`, `mpv-mpris` and `yaru-icon-theme`, along with GNOME libraries that nothing else used (`gjs`, `gnome-desktop-4`, `gnome-autoar`, `localsearch`, `xdg-user-dirs-gtk`, `yt-dlp-ejs`). Their replacements are **`folio`** (file manager, now the `inode/directory` default), **`papers`** (PDF) and **`omaview`** (images). The same update also installed `fantasi`, `flowtunes`, `omarchy-local-ai`, `omarchy-screensaver`, `qtengine`, `pi-coding-agent`, `podman`, `kmscon`, `cmake` and others, plus pacman builds of `claude-code`, `github-cli`, `openai-codex` and `github-copilot-cli`. All of this is Omarchy's doing, not the user's.
 - `fcitx5-table-extra` and `superwhisper-bin` are in current defaults but were **never installed**. They were added to Omarchy after this machine was installed, so the user did not remove them. Let Omarchy decide.
 - No dictation backend is configured (`omarchy default dictation` → none).
 
@@ -121,8 +126,9 @@ MimeType=application/x-pkt;application/x-pka;application/x-pkz;
 Packet Tracer creates `CiscoPacketTracer-9.0.1.desktop` and `CiscoPacketTracerPtsa-9.0.1.desktop` itself on first run, and registers MIME handlers for `.pkt/.pka/.pkz/.pksz` and `x-scheme-handler/pttp`.
 
 ### 3.4 Developer tooling via mise (Omarchy-managed, user-activated)
-Omarchy declares these as *lazy* mise tools in `/etc/mise/conf.d/omarchy-tools.toml`. They install on first use. The user has **actually used and installed**: `claude` (Claude Code), `codex`, `copilot`, `opencode`, `gh`, `node`.
-`~/.config/mise/config.toml` contains only `[settings.upgrade]`, so there are no user-pinned tools. **Nothing to do** beyond running each tool once (e.g. `claude`, `gh`), or `mise use -g gh node` to pre-install.
+Omarchy declares these as *lazy* mise tools in `/etc/mise/conf.d/omarchy-tools.toml`. They install on first use. The user has **actually used and installed**: `claude` (Claude Code), `codex`, `copilot`, `opencode`, `gh`, `node`. Since 4.6.1, Omarchy also installs `claude-code`, `github-cli`, `openai-codex` and `github-copilot-cli` as pacman packages, so `claude` and `gh` resolve to `/usr/bin`.
+**Node.js** is present twice. mise runs `node` 26.13.0 (the shim comes first on `PATH`). Pacman also has `nodejs` 26.13.1, pulled in as a dependency during the 4.6.1 update (by `playwright-cli`, `npm` and others).
+`~/.config/mise/config.toml` now has `[settings.upgrade]` plus `[tools] node = "26.13.0"`. The node pin was written at 02:32 on 2026-12-19, in the middle of the update, so it was not a deliberate user change. (No Omarchy migration file contains that pin, so exactly what wrote it is unknown.) To reproduce this machine, run `mise use -g node@26.13.0`; otherwise running `node` once is enough. Run each other tool once too (e.g. `claude`, `gh`), or `mise use -g gh` to pre-install.
 
 ### 3.5 VS Code extensions installed by the user
 These exclude the theme extensions that Omarchy installs automatically on theme switch (nord, hackerman, catppuccin, tokyo-night, noctokai, gruvbox, ocean-green, rose-pine, lumon, retro-82, kanagawa, ship-at-sea, matteblack, `local.omarchy-theme`):
@@ -155,10 +161,11 @@ vscode-icons-team.vscode-icons
 ### 3.6 Packages that came from OLDER Omarchy defaults (still installed, gone from newer defaults)
 A fresh install of a newer Omarchy will **not** include these. Install them to match this machine.
 - Dropped after 4.0.4 (present since install day): `clang`, `llvm`, `kdenlive`, `lazydocker`, `obs-studio`, `xournalpp`
-- Dropped in 4.6.1: `chromium`, `evince`, `imv`, `moonlight-qt`, `mpv`, `mpv-mpris`, **`nautilus`**, `nautilus-python`, `sushi`, `noto-fonts-cjk`, `ttf-ia-writer`, `udiskie`, `xorg-xsetroot`, `yaru-icon-theme`, `sddm`
-  - **`nautilus` is REQUIRED**: the user's `SUPER+E` binding runs `nautilus` (§5).
-  - **`yaru-icon-theme` is recommended**: the active GTK icon theme is `Yaru-magenta`.
+- Dropped from defaults in 4.6.1 and **still installed** here: `chromium`, `moonlight-qt`, `mpv`, `noto-fonts-cjk`, `ttf-ia-writer`, `udiskie`, `xorg-xsetroot`, `sddm` (disabled)
   - **Do NOT install `sddm` on 4.6.1+.** Omarchy moved to `greetd`; let Omarchy manage the login manager.
+- Dropped in 4.6.1 and **removed here by the migration** (do NOT reinstall): `nautilus`, `nautilus-python`, `sushi`, `evince`, `imv`, `mpv-mpris`, `yaru-icon-theme`
+  - The GTK icon theme fell back to `Adwaita` once Yaru was removed.
+  - The user's `SUPER+E` binding used to run `nautilus`. It was switched to Folio on 2026-12-19 (§5).
 
 ---
 
@@ -170,9 +177,10 @@ A fresh install of a newer Omarchy will **not** include these. Install them to m
 | Browser | chromium | **Brave** | `omarchy install browser brave` then `omarchy default browser brave` |
 | Editor | nvim | **code** (VS Code) | `omarchy default editor code` |
 | Coding agent | none | **claude** | `omarchy default agent claude` |
-| Theme | tokyo-night | **Tokyo Night**, background `2-quattro.webp` (stock) | `omarchy theme set tokyo-night`, then set the background (§11) |
+| Theme | tokyo-night | **Jade Horse** (stock, new in 4.6.1), background `03-carved-jade-horse.webp` (stock). Was Tokyo Night / `2-quattro.webp` before the update. | `omarchy theme set jade-horse`, then set the background (§10) |
+| File manager | folio (4.6.1+) | folio (`inode/directory` → `folio.desktop`) | none |
 | Monospace font | JetBrainsMono Nerd Font | unchanged | — |
-| GTK | — | `Adwaita-dark`, icons `Yaru-magenta`, `prefer-dark` | set by the theme; no action |
+| GTK | — | `Adwaita-dark`, icons `Adwaita` (Yaru was removed by the 4.6.1 migration), `prefer-dark` | set by the theme; no action |
 
 `~/.config/mimeapps.list` (result of the browser default plus app registrations):
 ```ini
@@ -201,7 +209,7 @@ x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 | `SUPER + W` | Close window | **Unbound** |
 | `SUPER + Q` | Close window | Close window (re-declared explicitly) |
 | `SUPER + B` | *(none)* | **Launch Brave** (`brave`) |
-| `SUPER + E` | *(none)* | **File manager** (`nautilus`) |
+| `SUPER + E` | *(none)* | **File manager** (Folio, via `{ omarchy = "files" }`). Was `nautilus` until 4.6.1 removed it. |
 | `SUPER + F` | Full screen | **Maximize window, toggle** (keeps bar/gaps) |
 | `SUPER + SHIFT + F` | File manager (Nautilus) | **True fullscreen, toggle** |
 | `SUPER + SHIFT + RETURN` | Browser | **cool-retro-term** |
@@ -222,7 +230,7 @@ o.bind("SUPER + B", "Brave", hl.dsp.exec_cmd("brave"))
 
 --file manager--
 hl.unbind("SUPER + SHIFT + F")
-o.bind("SUPER + E", "File manager", hl.dsp.exec_cmd("nautilus"))
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
 
 --window fullscreen--
 hl.unbind("SUPER + F")
@@ -234,7 +242,8 @@ o.bind("SUPER + SHIFT + F", "Fullscreen window", hl.dsp.window.fullscreen({ mode
 --cool-retro-term--
 o.bind("SUPER + SHIFT + RETURN", "Retro Term", hl.dsp.exec_cmd("cool-retro-term"))
 ```
-Verified live with `hyprctl binds`: `SUPER+W` has no binding, and the six bindings above are active. `hyprctl configerrors` reports nothing.
+Verified live with `hyprctl binds` on 4.6.1: `SUPER+W` has no binding, and the six bindings above are registered. `hyprctl configerrors` reports nothing.
+`SUPER + E` ran `nautilus` until 4.6.1 removed it. It now uses `{ omarchy = "files" }`, which always opens Folio.
 
 ---
 
@@ -264,6 +273,12 @@ hl.config({
 ```
 - Natural (inverted) touchpad scrolling is on.
 - A 3-finger horizontal swipe switches workspaces. In the default file this line is commented out; if the target file already contains it uncommented, do not duplicate it.
+- **4.6.1+:** Omarchy now ships its own default touchpad gestures, and Hyprland rejects a second gesture on the same fingers and direction. Keep the user's gesture by turning the defaults off in `~/.config/hypr/hyprland.lua`, **above** the line that requires `default.hypr.omarchy`:
+  ```lua
+  -- Your own gestures replace Omarchy's defaults.
+  omarchy_default_gestures = false
+  ```
+  On this machine a 4.6.1 migration added this line automatically.
 - `kb_options = "shift:both_capslock_cancel"` **replaces** Omarchy's default kb_options. Effect: pressing both Shifts cancels Caps Lock, and the Omarchy Shift/Caps compose and Alt-Alt layout toggle options are **not** active.
 - Pointer sensitivity is `0.3`.
 
@@ -308,7 +323,7 @@ The user's own addition is the explicit `eDP-1` line at scale 1. `GDK_SCALE=1` a
 
 ### 6.4 Files with no user-visible change
 - `hypr/autostart.lua` has only a *commented* `hyprsunset` line, so it does nothing. Night light stays off (default).
-- `hypr/hyprsunset.conf`, `hypr/hyprland.lua` and `hypr/xdph.conf` equal the defaults.
+- `hypr/hyprsunset.conf` and `hypr/xdph.conf` equal the defaults. `hypr/hyprland.lua` equals the default except for `omarchy_default_gestures = false` (§6.1).
 
 ---
 
@@ -357,6 +372,7 @@ The user's own addition is the explicit `eDP-1` line at scale 1. `GDK_SCALE=1` a
         { "id": "omarchy.agents" },
         { "id": "omarchy.bluetooth" },
         { "id": "omarchy.network" },
+        { "id": "omarchy.mv7plus" },
         { "id": "omarchy.audio" },
         { "id": "omarchy.monitor" },
         { "id": "omarchy.power" }
@@ -366,7 +382,8 @@ The user's own addition is the explicit `eDP-1` line at scale 1. `GDK_SCALE=1` a
     "position": "top"
   },
   "dock": {
-    "pinned": ["omacalc", "omawrite", "X", "YouTube"]
+    "pinned": ["omacalc", "omawrite", "X", "YouTube"],
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 300,
@@ -385,8 +402,9 @@ User changes compared with the default:
 - **Dock pinned** is reduced to `omacalc, omawrite, X, YouTube`.
 - The **Lacquer** plugin is enabled as a service/panel.
 - Idle (screensaver 150s, lock 300s), bar position top and opaque background are all defaults.
+- **(4.6.1 migration, not user changes):** `omarchy.mv7plus` was inserted before `omarchy.audio`, and `dock.visibility` was set to `"hidden"` (the dock appears when the pointer reaches the edge).
 
-> On Omarchy 4.6.1+ the default right section also has `omarchy.camera` and `omarchy.mv7plus`, and the default dock has new apps. Writing the file above reproduces this machine exactly. Alternatively, merge only the bullet changes into the new default.
+> A fresh 4.6.1+ default also has `omarchy.camera` in the right section, and its dock pins `folio, omarchy-browser, omarchy-terminal, omarchy-agent, omacalc, omawrite, cliamp, Game Vibes`. Writing the file above reproduces this machine exactly. Alternatively, merge only the user-change bullets into the new default.
 
 ### 7.2 `~/.config/omarchy/shell.toml` (shell UI font size; written via Lacquer)
 ```toml
@@ -411,7 +429,7 @@ Lacquer state: shuffle disabled, schedule disabled, no pinned GTK/icon overrides
 - `post-update.d/{install-voxtype,setup-agent,setup-fingerprint}.hook` come from the Omarchy installer, so there is no action.
 
 ### 7.5 Theme
-- Active: **`tokyo-night`** (stock), background **`2-quattro.webp`** (stock image from that theme).
+- Active: **`jade-horse`** ("Jade Horse", stock theme new in 4.6.1), background **`03-carved-jade-horse.webp`** (stock image from that theme). It was set on 2026-12-19 right after the update; before that the theme was `tokyo-night` with `2-quattro.webp`.
 - Git-installed extra theme: **osaka-jade** from https://github.com/Justikun/omarchy-osaka-jade-theme (`omarchy theme install https://github.com/Justikun/omarchy-osaka-jade-theme`). It overrides the stock `osaka-jade` of the same name.
 
 ### 7.6 Custom themes generated with Aether (local only — copy them, they cannot be downloaded)
@@ -534,7 +552,7 @@ The user disabled autoupdate and added a custom OpenAI-compatible provider **"Om
 ```
 Before writing this file, check the first line (`$schema`) against the target's existing default `opencode.json`. The OmniRoute proxy (port 20128) is a separate service and is **not** installed on this machine as a package. Only configure this provider if the user still runs that proxy.
 
-### 8.7 Nautilus bookmarks — `~/.config/gtk-3.0/bookmarks`
+### 8.7 GTK file-chooser bookmarks — `~/.config/gtk-3.0/bookmarks` (originally made in Nautilus; GTK file dialogs still read them)
 ```
 file:///home/shockwave/Downloads Downloads
 file:///home/shockwave/Projects Projects
@@ -544,7 +562,7 @@ file:///home/shockwave/Videos Videos
 (Create `~/Projects` if it is missing.)
 
 ### 8.8 Unchanged (verified equal to the defaults; do nothing)
-`~/.bashrc`, `btop`, `imv`, `wireplumber`, `xdg-desktop-portal`, `autostart`, `hyprland-mimeapps.list`, `hyprland-preview-share-picker`, `fcitx5` (single `keyboard-us` IM), `mise/config.toml`, `omarchy/extensions/omarchy-menu.jsonc`, `herdr/config.toml`. Comment-only differences come from older templates. Any other diffs you find in these files are template drift, not user changes.
+`~/.bashrc`, `btop`, `wireplumber`, `xdg-desktop-portal`, `autostart`, `hyprland-mimeapps.list`, `hyprland-preview-share-picker`, `fcitx5` (single `keyboard-us` IM), `mise/config.toml`, `omarchy/extensions/omarchy-menu.jsonc`, `herdr/config.toml`. Comment-only differences come from older templates. Any other diffs you find in these files are template drift, not user changes.
 
 ---
 
@@ -577,16 +595,19 @@ omarchy pkg add pnpm discord opencode cool-retro-term wireshark-qt spotify fuse2
   vulkan-tools vulkan-icd-loader vulkan-mesa-implicit-layers \
   lib32-vulkan-icd-loader lib32-vulkan-mesa-implicit-layers
 
-echo "== 4. Legacy Omarchy defaults still present on the source machine (nautilus is REQUIRED for SUPER+E)"
-omarchy pkg add nautilus nautilus-python sushi yaru-icon-theme chromium mpv mpv-mpris imv evince \
-  udiskie noto-fonts-cjk ttf-ia-writer xorg-xsetroot moonlight-qt \
+echo "== 4. Legacy Omarchy defaults still present on the source machine"
+omarchy pkg add chromium mpv udiskie noto-fonts-cjk ttf-ia-writer xorg-xsetroot moonlight-qt \
   clang llvm kdenlive lazydocker obs-studio xournalpp
-# NOTE: deliberately NOT installing sddm (Omarchy 4.6.1+ uses greetd).
+# NOTE: deliberately NOT installing sddm (Omarchy 4.6.1+ uses greetd), nor nautilus/sushi/evince/imv/
+# mpv-mpris/yaru-icon-theme: the 4.6.1 migration removed them from the source machine too (folio/papers/omaview replace them).
 
 echo "== 5. AUR packages"
 omarchy pkg aur add whatsapp-linux-desktop-bin
 # packettracer needs a manual Cisco download first — see §10. Uncomment after that:
 # omarchy pkg aur add packettracer
+
+echo "== 5b. Node via mise (pin matches the source machine)"
+mise use -g node@26.13.0
 
 echo "== 6. Groups"
 sudo gpasswd -a "$USER" wireshark
@@ -601,7 +622,7 @@ omarchy plugin disable tyrsolution.app-launcher || true
 
 echo "== 8. Themes"
 omarchy theme install https://github.com/Justikun/omarchy-osaka-jade-theme || true
-omarchy theme set tokyo-night
+omarchy theme set jade-horse
 
 echo "== 9. VS Code extensions"
 for ext in bradlc.vscode-tailwindcss burkeholland.simple-react-snippets dsznajder.es7-react-js-snippets \
@@ -621,8 +642,8 @@ for f in ~/.config/hypr/{bindings,input,looknfeel,monitors}.lua ~/.config/kitty/
   [[ -f $f ]] && cp "$f" "$f.bak.$ts"
 done
 # Then apply, exactly as documented:
-#   §5   -> append the custom block to ~/.config/hypr/bindings.lua
-#   §6.1 -> append to ~/.config/hypr/input.lua
+#   §5   -> append the custom block to ~/.config/hypr/bindings.lua 
+#   §6.1 -> append to ~/.config/hypr/input.lua, and set omarchy_default_gestures = false in hyprland.lua
 #   §6.2 -> append to ~/.config/hypr/looknfeel.lua
 #   §6.3 -> set gdk scale 1, monitor scale 1, add the eDP-1 line in ~/.config/hypr/monitors.lua
 #   §7.1 -> write ~/.config/omarchy/shell.json   §7.2 -> write ~/.config/omarchy/shell.toml
@@ -637,6 +658,7 @@ git config --global user.email "sakif1600@gmail.com"
 
 echo "== 11. Dock"
 omarchy dock pinned omacalc omawrite X YouTube
+omarchy dock visibility hidden
 
 echo "== 12. Validate Hyprland"
 hyprctl reload && hyprctl configerrors
@@ -652,7 +674,7 @@ echo "Done. Reboot recommended (virtualbox dkms + group membership)."
 3. **Packet Tracer:** download `CiscoPacketTracer_901_Ubuntu_64bit.deb` (9.0.1) from Cisco NetAcad (needs a login), place it where the `packettracer` AUR PKGBUILD expects it, and run `omarchy pkg aur add packettracer`. Then create the launcher files from §3.3.
 4. Sign in to Brave, Discord, WhatsApp, Spotify, Steam and VS Code sync as needed.
 5. Copy the Aether-generated themes (§7.6) if the old machine is available.
-6. Set the background: `omarchy theme bg set "$(omarchy theme dir tokyo-night)/backgrounds/2-quattro.webp"`.
+6. Set the background: `omarchy theme bg set "$(omarchy theme dir jade-horse)/backgrounds/03-carved-jade-horse.webp"`.
 
 ---
 
@@ -663,7 +685,9 @@ ls ~/.local/share/applications/{Discord,WhatsApp}.desktop 2>&1 | grep -c "No suc
 cat ~/.config/xdg-terminals.list | grep -v '^#'                              # kitty.desktop
 xdg-settings get default-web-browser                                         # brave-browser.desktop or omarchy-browser.desktop (routes to Brave)
 omarchy default editor; omarchy default agent                                # code / claude
-omarchy theme current                                                        # Tokyo Night
+omarchy theme current                                                        # Jade Horse
+xdg-mime query default inode/directory                                       # folio.desktop
+systemctl is-enabled greetd                                                  # enabled
 omarchy plugin list | grep -E "lacquer|omaplug|omagen|app-launcher"          # enabled, enabled, enabled, disabled
 hyprctl binds -j | jq -r '.[] | select(.modmask==64 and .key=="W")' | wc -l  # 0 (SUPER+W unbound)
 hyprctl binds -j | jq -r '.[] | .description' | grep -E "Brave|Retro Term|Maximize window|Fullscreen window"

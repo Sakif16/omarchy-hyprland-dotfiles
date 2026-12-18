@@ -70,6 +70,6 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.config({
   input = {
     kb_options = "shift:both_capslock_cancel",
-    sensitivity = 0.35,
+    sensitivity = 0.3,
   },
 })

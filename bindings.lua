@@ -40,7 +40,7 @@ o.bind("SUPER + B", "Brave", hl.dsp.exec_cmd("brave"))
 
 --file manager--
 hl.unbind("SUPER + SHIFT + F")
-o.bind("SUPER + E", "File manager", hl.dsp.exec_cmd("nautilus"))
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
 
 --window fullscreen--
 hl.unbind("SUPER + F")
